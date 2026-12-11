@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Hazardous waste",
+    "aliases": [
+      "Hazardous waste"
+    ],
+    "materials": [
+      "hazardous material"
+    ],
+    "kind": "hazardous"
+  },
+  {
+    "name": "Medicinal waste",
+    "aliases": [
+      "Medicinal waste"
+    ],
+    "materials": [
+      "medicinal products"
+    ],
+    "kind": "hazardous"
+  },
+  {
+    "name": "Electronic waste",
+    "aliases": [
+      "Electronic waste"
+    ],
+    "materials": [
+      "electronic components"
+    ],
+    "kind": "hazardous"
+  },
+  {
+    "name": "General waste",
+    "aliases": [
+      "General waste"
+    ],
+    "materials": [
+      "mixed residual household waste"
+    ],
+    "kind": "dry"
+  },
+  {
+    "name": "Plastic waste",
+    "aliases": [
+      "Plastic waste"
+    ],
+    "materials": [
+      "plastic"
+    ],
+    "kind": "recyclable"
+  },
+  {
+    "name": "Paper and cardboard waste",
+    "aliases": [
+      "Paper and cardboard waste"
+    ],
+    "materials": [
+      "paper or cardboard"
+    ],
+    "kind": "recyclable"
+  },
+  {
+    "name": "Glass waste",
+    "aliases": [
+      "Glass waste"
+    ],
+    "materials": [
+      "glass"
+    ],
+    "kind": "recyclable"
+  },
+  {
+    "name": "Metal waste",
+    "aliases": [
+      "Metal waste"
+    ],
+    "materials": [
+      "metal"
+    ],
+    "kind": "recyclable"
+  },
+  {
+    "name": "Organic waste",
+    "aliases": [
+      "Organic waste"
+    ],
+    "materials": [
+      "organic material"
+    ],
+    "kind": "wet"
+  }
+]

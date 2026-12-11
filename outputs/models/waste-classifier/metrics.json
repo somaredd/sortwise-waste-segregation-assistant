@@ -1,0 +1,158 @@
+{
+  "validation": {
+    "accuracy": 0.896551724137931,
+    "macro_f1": 0.8580686681846279,
+    "per_class": {
+      "dry": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1-score": 0.6666666666666666,
+        "support": 8.0
+      },
+      "hazardous": {
+        "precision": 0.875,
+        "recall": 0.9210526315789473,
+        "f1-score": 0.8974358974358975,
+        "support": 38.0
+      },
+      "recyclable": {
+        "precision": 0.8947368421052632,
+        "recall": 0.9107142857142857,
+        "f1-score": 0.9026548672566371,
+        "support": 56.0
+      },
+      "wet": {
+        "precision": 0.9333333333333333,
+        "recall": 1.0,
+        "f1-score": 0.9655172413793104,
+        "support": 14.0
+      },
+      "accuracy": 0.896551724137931,
+      "macro avg": {
+        "precision": 0.9257675438596491,
+        "recall": 0.8329417293233082,
+        "f1-score": 0.8580686681846279,
+        "support": 116.0
+      },
+      "weighted avg": {
+        "precision": 0.9001890502117362,
+        "recall": 0.896551724137931,
+        "f1-score": 0.8922569946687886,
+        "support": 116.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        4,
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        35,
+        3,
+        0
+      ],
+      [
+        0,
+        5,
+        51,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        14
+      ]
+    ],
+    "class_names": [
+      "dry",
+      "hazardous",
+      "recyclable",
+      "wet"
+    ]
+  },
+  "test": {
+    "accuracy": 0.853448275862069,
+    "macro_f1": 0.8036793842714895,
+    "per_class": {
+      "dry": {
+        "precision": 0.625,
+        "recall": 0.625,
+        "f1-score": 0.625,
+        "support": 8.0
+      },
+      "hazardous": {
+        "precision": 0.8611111111111112,
+        "recall": 0.8157894736842105,
+        "f1-score": 0.8378378378378378,
+        "support": 38.0
+      },
+      "recyclable": {
+        "precision": 0.8793103448275862,
+        "recall": 0.9107142857142857,
+        "f1-score": 0.8947368421052632,
+        "support": 56.0
+      },
+      "wet": {
+        "precision": 0.8571428571428571,
+        "recall": 0.8571428571428571,
+        "f1-score": 0.8571428571428571,
+        "support": 14.0
+      },
+      "accuracy": 0.853448275862069,
+      "macro avg": {
+        "precision": 0.8056410782703887,
+        "recall": 0.8021616541353384,
+        "f1-score": 0.8036793842714895,
+        "support": 116.0
+      },
+      "weighted avg": {
+        "precision": 0.8531344959704057,
+        "recall": 0.853448275862069,
+        "f1-score": 0.8529577672045912,
+        "support": 116.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        5,
+        1,
+        2,
+        0
+      ],
+      [
+        2,
+        31,
+        3,
+        2
+      ],
+      [
+        1,
+        4,
+        51,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        12
+      ]
+    ],
+    "class_names": [
+      "dry",
+      "hazardous",
+      "recyclable",
+      "wet"
+    ]
+  },
+  "class_counts_train": {
+    "dry": 36,
+    "hazardous": 178,
+    "recyclable": 258,
+    "wet": 65
+  }
+}

@@ -1,0 +1,360 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{setspace}
+\setstretch{1.18}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\definecolor{sortgreen}{HTML}{386B45}
+\usepackage[square,numbers]{natbib}
+\usepackage{xurl}
+\usepackage[unicode,colorlinks=true,linkcolor=sortgreen,citecolor=sortgreen,urlcolor=sortgreen]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Human Computer Interaction}
+\fancyhead[R]{\small SortWise}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+\titleformat{\section}{\large\bfseries\color{sortgreen}}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{2.0cm}
+{\Large\bfseries HUMAN COMPUTER INTERACTION\par}
+\vspace{1.3cm}
+{\LARGE\bfseries Designing SortWise:\par}
+\vspace{0.2cm}
+{\LARGE\bfseries An Interactive Waste Segregation and Recycling Assistant\par}
+\vspace{0.9cm}
+{\large A human-centred requirements and technical design study\par}
+\vfill
+{\large Submitted by\par}
+\vspace{0.2cm}
+{\Large Kuncham Venkata Soma Sekhar Reddy\par}
+\vspace{0.2cm}
+{\large Roll No. 22MCCE02\par}
+\vspace{0.4cm}
+{\large Theme: Swachh \& Sustainable Bharat\par}
+\vspace{0.3cm}
+{\large Human Computer Interaction Term Paper\par}
+\vfill
+\end{titlepage}
+\nocite{swm2026,pib2026,cpcbEwaste,batteryRules,mayankDataset,mobilenetV3,qwen35,llamaCpp,nielsen1994,wcag22}
+\subsection*{\textsc{Abstract and Introduction}}
+
+\subsection*{Abstract}
+
+SortWise is a responsive web application designed to help people make household waste decisions through item search, photo classification, step-by-step guidance, a conversational assistant, short quizzes, and a daily eco-friendly challenge. This paper describes the implemented prototype, its human-computer interaction choices, its image and language model components, and the limits of the evidence available. The photo classifier fine-tunes an ImageNet-pretrained MobileNetV3-Small model on 769 unique images drawn from a public nine-label waste dataset. For the prototype, the source categories are mapped into wet, dry, recyclable, and hazardous classes. On a held-out test set of 116 images, the classifier achieved 85.3\% accuracy and a macro F1 score of 0.804. Class recall varied: dry 0.625, hazardous 0.816, recyclable 0.911, and wet 0.857. The chat assistant uses a quantized Qwen3.5 4B model served locally through llama.cpp; it is pretrained and prompted for the task, not trained by this project. The system therefore demonstrates a low-cost local-AI prototype, not universal item recognition or authoritative municipal advice. The paper argues that future versions should align user-facing instructions with India's Solid Waste Management Rules, 2026, add locality-aware collection guidance, expand and independently evaluate the photo dataset, and communicate uncertainty whenever an item cannot be identified confidently.\par
+
+\subsection*{Keywords}
+
+\noindent\textbf{Keywords:} SortWise; household waste; waste segregation; computer vision; MobileNetV3; local language model; recycling; HCI; India\par
+
+\section*{1. Introduction}
+
+Households encounter a stream of everyday objects whose correct disposal is not always obvious. A food scrap is recognizably biodegradable, but a food container can be made from plastic, paperboard, or several bonded layers. A key may combine steel and plastic. A used battery, mobile phone, or medicine package cannot be treated like ordinary clean packaging. Even when a material is technically recoverable, the local collection programme may not accept it. These decisions happen quickly, often while a person is handling waste, so a useful guide must make the next step easy to find and easy to understand.\par
+
+I developed SortWise as a student project under the theme ``Swachh \& Sustainable Bharat.'' It brings item lookup, photo matching, disposal guidance, reuse suggestions, a chatbot, a quiz, and a daily challenge into one responsive website. The design applies familiar HCI principles: support recognition rather than recall, make system feedback visible, reduce the amount of information a user must process at once, and provide understandable alternatives when confidence is low. These principles shape the interaction, while the machine-learning components provide bounded assistance.\par
+
+The project must be judged against its actual scope. The image model was trained on a small public dataset and predicts a broad class. It cannot reliably recognize every item, inspect hidden materials, or determine whether a municipal service accepts a particular product. The chat model can answer natural-language questions but may still produce inaccurate guidance. Consequently, SortWise is an educational aid that should explain uncertainty and direct special-care waste to official local channels. It is not a substitute for municipal instructions or a universal waste-recognition system.\par
+
+\subsection*{\textsc{Problem Scope and Intended Users}}
+
+\section*{2. Problem, scope, and intended users}
+
+The design problem is the gap between a person's immediate disposal question and the information available at the point of decision. A user may know the object name but not the material, may know the material but not the preparation step, or may encounter an unfamiliar composite item. Static lists require the user to recall the right rule and scan a long page. A photo classifier reduces the typing burden, but it can misread an object. A conversational interface is flexible, but open-ended language generation requires safeguards.\par
+
+\subsection*{2.1 Problem statement}
+
+SortWise addresses the need for clear, item-centred household waste guidance. For each query, the system should help the user determine a likely stream, explain how to prepare the item, suggest reuse or recovery where appropriate, and identify cases where a separate authorised collection route is needed. It should make local variation visible and avoid presenting a low-confidence result as a definite disposal instruction. The key design goal is a usable answer, not simply a model label.\par
+
+\subsection*{2.2 Scope and exclusions}
+
+The implemented scope is a local web prototype. Users can search the item catalogue, upload a photo for classification, read category guidance, ask text questions in the local chatbot, choose English or Hindi interface text, complete a short quiz, and mark a daily challenge complete. The photo model emits one of four broad labels: wet, dry, recyclable, or hazardous. The website can serve the compact ONNX classifier in the browser and connects its chatbot to a local language-model server. The project does not include a production municipal service database, a complete product barcode registry, a waste collection booking service, or a tested mobile application.\par
+
+The system does not claim to classify every possible household object. It cannot reliably infer all material layers from a single photograph. It does not guarantee that a material is accepted by local recycling facilities. It does not replace special rules for batteries, e-waste, biomedical waste, or other regulated categories. A future model could improve recognition, but broad coverage would require a much larger and more representative dataset, explicit categories, and independent testing.\par
+
+\subsection*{2.3 Intended users and tasks}
+
+The primary users are household members who need quick sorting guidance. They may be familiar with common items but uncertain about packaging, mixed materials, or safe disposal. A secondary user is a student or educator using the quiz and challenge to support learning. A third relevant stakeholder is a local waste-management authority that defines collection routes and accepted materials. The current application does not connect to such an authority; its guidance therefore remains general.\par
+
+The principal tasks are: find a known item by text; upload a clear image when a name is unknown; ask a question when the user needs explanation; follow preparation steps; and learn from feedback in a quiz. These tasks informed a home screen that exposes search and photo upload early, alongside example prompts. The chatbot provides another entry point for users who prefer conversational language. For ambiguous objects, the intended interaction is to ask for material details rather than force a category.\par
+
+\subsection*{\textsc{HCI Approach and Design Rationale}}
+
+\section*{3. HCI approach and design reasoning}
+
+The interface organizes around the user's disposal task instead of the internal order of the code or models. The user begins with an item, chooses a way to describe it, reviews the suggestion, and then follows a preparation or disposal action. The system should keep the explanation connected to the classification so the user does not have to infer how a machine label translates into action. This is especially important when local rules or mixed materials may change the answer.\par
+
+\subsection*{3.1 Recognition rather than recall}
+
+The search area includes familiar examples such as a banana peel, plastic bottle, and battery. These prompts make likely tasks visible and give users a starting point. A user does not need to remember the exact wording of a waste rule before they can ask for help. Category names and plain-language steps provide a stable pattern across results. Photo upload offers an alternative when naming an object is difficult, though the interface also asks users to confirm the material because image appearance is incomplete evidence.\par
+
+Recognition support does not mean hiding the reasoning. A category label without explanation can encourage uncritical trust. The result should describe why the item belongs in a stream, identify preparation steps, and remind the user when the local collection route may differ. The app's item guidance and chat context can answer known cases, while the general image classifier remains a broad prediction. In future work, the interface should distinguish an exact item match from a visual class prediction.\par
+
+\subsection*{3.2 Feedback and error recovery}
+
+Feedback helps users understand what happened after they submit an image or answer a quiz question. The application shows a photo-processing status before results are displayed. In the quiz, a selected answer receives correctness feedback and an explanation. If the prediction or instruction cannot be trusted, the system should say so clearly and ask for a material description or a local confirmation. A system error should identify the failed step and a useful next action, such as using search instead of uploading a photo.\par
+
+A helpful error message describes the state, not just the failure. For instance, ``I cannot identify this object from the photo; tell me whether its main material is metal, plastic, paper, or food waste'' is more actionable than ``unknown item.'' The existing interface provides some confirmation language and a chat path, but uncertainty handling can be made more consistent across all results. A low-confidence photo prediction should not be silently converted into ``mixed waste.''\par
+
+\subsection*{3.3 Cognitive load and accessibility}
+
+The interface keeps the task small: search, upload, or ask. Short disposal steps keep the immediate action easy to find. Familiar icons, readable type, responsive layout, and English/Hindi controls support basic access.\par
+
+Accessibility is more than translation and colour. Status should be expressed with text as well as visual cues, controls should be usable by keyboard, text and background should have adequate contrast, and screen-reader output should identify form labels and dynamic feedback. The application has labels and live announcement regions in parts of the interface, but it has not had a formal WCAG audit or user study. Both remain future work.\par
+
+\subsection*{\textsc{Information Architecture and Functional Requirements}}
+
+\section*{4. Information architecture and functional requirements}
+
+SortWise provides three main routes into a sorting task: text search, image upload, and chat. They share a common purpose but need different wording about what the system can infer. Search matches a user-provided name to known item guidance. Photo recognition predicts a broad waste class from visual input. Chat interprets a text question and generates an answer from a general pretrained language model with task-specific context. The user should be able to see which route produced the guidance.\par
+
+\subsection*{4.1 Functional requirements}
+
+The application should accept a query, normalize the text, identify relevant item guidance when available, and return a category with preparation and reuse steps. The image workflow should validate an image file, display a preview, invoke the available classifier, and show a readable result. The chatbot should accept natural-language questions, preserve a short conversational context, and return a response. The quiz should present a question, accept one answer, provide feedback, and allow the user to continue. The daily challenge should allow a simple completion action.\par
+
+Non-functional requirements include responsiveness, maintainability, privacy-aware processing, clear error feedback, bilingual interface text, and low operating cost. The application is designed to run locally rather than incur paid model API costs. A local server serves the page and routes chat requests to a local model endpoint. Image inference occurs in the browser when the classifier is available. These choices support local use but create setup and hardware dependencies.\par
+
+\subsection*{4.2 Information hierarchy}
+
+At the top level, the page introduces the purpose of the application and gives the user immediate access to sorting. Search suggestions are visible without opening another screen. The image upload control describes accepted file types. The result panel displays the predicted item or category, explanatory text, and steps. A learning area contains the quiz and daily challenge. The floating chat launcher remains available across the page so the user can ask a follow-up without returning to the top.\par
+
+This structure reduces navigation overhead. It also creates a risk of putting too many pathways on a single page. Visual spacing and concise text help keep the primary sorting task prominent. On smaller screens, controls should remain operable without horizontal scrolling, and the result should follow the upload or query so users can track the relationship between action and response. Testing with people unfamiliar with the application would determine whether the hierarchy matches their expectations.\par
+
+\subsection*{4.3 Quiz and challenge design}
+
+The quiz presents three items per round, with questions drawn from a larger fixed set and shuffled for each new round. The current mechanism reduces immediate repetition by selecting a subset from the question pool, but the pool is finite and may repeat questions across sessions. The quiz stores a best score in local browser storage. Feedback explains the correct stream, helping users learn from incorrect choices instead of only displaying a score.\par
+
+A daily challenge asks users to complete a small, observable activity such as rinsing a recyclable container. Challenges can support habit formation when actions are realistic and connected to local systems. Challenge tracking is local and does not verify an action or measure environmental impact. Future versions should use a larger rotating library and avoid unsupported impact estimates.\par
+
+\subsection*{\textsc{Conceptual Model and User Workflow}}
+
+\section*{5. Conceptual model and user workflow}
+
+The user's mental model should remain simple: identify the item, understand its route, prepare it correctly, and confirm local collection when needed. Internally, the software has distinct records and stages. A search request contains text and an item match. An image request contains a local file, model output, and score. A chat turn contains a message and conversational context. A guidance result contains an explanation and action steps. Keeping these ideas distinct helps prevent the system from claiming that all three methods have the same level of certainty.\par
+
+\subsection*{5.1 Search workflow}
+
+A person begins typing an object name or selects a visible suggestion. Search text is normalized and compared against the application's item guidance. Where a known item matches, the result can provide a specific category and steps. When a query is unfamiliar or unclear, the interface should ask what the item is made from or invite the person to upload a clear photograph. Search is useful for known names and commonly used synonyms, but it is limited by the vocabulary in the catalogue.\par
+
+The catalogue can be expanded with additional synonyms and structured attributes such as primary material, secondary components, contamination, and special handling. A layered key, for example, may have a steel blade and a plastic head. If the search catalogue stores only a single label, it can miss this practical distinction. A better answer explains which part drives recovery and whether the object can be separated safely. This item-level knowledge is different from training a vision model and can be updated without retraining the network.\par
+
+\subsection*{5.2 Photo workflow}
+
+The upload control accepts a user-selected image and displays a preview. The browser attempts to load the project's ONNX model. The image is resized and normalized according to the model configuration, then passed through the classifier. Its output is converted into a project category. If the custom model cannot load, the page can fall back to a zero-shot image model fetched from an online provider; this fallback requires network access and has different properties from the locally trained classifier.\par
+
+The user should see which model path ran, whether it is ready, and what the result represents. A category prediction is not equivalent to detecting the object, reading a recycling label, or inferring hidden composition. The interface therefore encourages visual confirmation and local rule checking. In future design, the system should support abstention for low-confidence or unfamiliar images and should allow an alternative text path without treating the fallback as guaranteed ground truth.\par
+
+\subsection*{5.3 Chat workflow}
+
+A user can open the chat panel and ask a question about an item, composting, batteries, e-waste, reuse, or another sorting topic. The page submits the message and recent conversation turns to the local application server. The server forwards the request to the local llama.cpp chat endpoint with SortWise-specific guidance. The assistant can ask for clarification, explain an item, or provide steps. It must not claim that it can manage or delete applications or perform unrelated computer actions.\par
+
+Chat handles questions that do not fit a fixed button, but a fluent answer may sound more certain than it is. The assistant should ask for the item and material, distinguish general advice from local policy, and route special-care items safely.\par
+
+\subsection*{\textsc{System Architecture and Local Operation}}
+
+\section*{6. System architecture and local operation}
+
+The implementation separates the browser interface, image inference, Node.js server, and language model process. The browser serves HTML, CSS, and JavaScript. When the ONNX model and its configuration load successfully, the image classifier runs through ONNX Runtime Web using WebAssembly. The Node.js server serves the application and accepts chat requests. It proxies those requests to a local llama.cpp service that loads the quantized Qwen3.5 4B model.\par
+
+\subsection*{6.1 Component responsibilities}
+
+The browser owns the interaction state: search text, selected image preview, displayed result, quiz round, and visible chat history. It also loads the classifier and performs photo inference locally. The Node.js server binds to a loopback address and handles the chat route. The llama.cpp process provides an OpenAI-compatible local inference endpoint. The application uses separate ports for the web server and model server; if either port is occupied, a duplicate process or another service may prevent startup. A startup check now detects an existing SortWise server and reports that it is already running.\par
+
+This arrangement avoids a paid third-party inference endpoint, but local inference is not cost-free in practical terms. The first launch requires downloading a model file of approximately 3.03 GB. The model consumes storage and memory, and response speed depends on the computer's processor and available acceleration. In the project environment, CPU inference was chosen after a Metal allocation issue. Subsequent use can run offline once the required model and runtime assets are present, although the photo fallback may attempt to load a remote model when the local classifier fails.\par
+
+\subsection*{6.2 Data flow and privacy boundary}
+
+The photo classifier processes the selected image in the browser, which keeps the normal custom-model path on the same device. The chat message travels to the local Node.js process and then to the local language-model server. The UI tells the user that chat runs locally and that local waste rules may differ. This design reduces transmission to a paid hosted AI service. It does not mean that every resource is local: the website may load ONNX Runtime Web or the zero-shot fallback from a CDN, and the initial model download comes from a public model repository.\par
+
+A clear privacy notice should distinguish between a local image path, a local chat request, and external downloads needed for setup or fallback. Local storage used for quiz best score remains on the browser profile. The project does not collect accounts, household addresses, or municipal histories. Future deployments should define retention, consent, telemetry, and update policies before collecting any user-generated information. A student prototype should not quietly expand into a location-tracking or user-profiling system.\par
+
+\subsection*{6.3 Failure states}
+
+The application has several dependency failure modes: the custom ONNX model may fail to load, CDN assets may be unreachable, the server port may already be occupied, or the llama.cpp endpoint may not be ready. The interface should provide a specific message and safe recovery path for each. A user should be able to use search if photo inference is unavailable and receive a clear explanation if chat is offline. It should not show a stale answer as if it were generated for the latest query.\par
+
+\subsection*{\textsc{Image Dataset and Classifier Training}}
+
+\section*{7. Image classification method}
+
+The image component is a supervised classifier fine-tuned from Torchvision MobileNetV3-Small weights pretrained on ImageNet. MobileNetV3 was designed to provide an efficient convolutional architecture for mobile and resource-constrained visual applications \\citep{mobilenetV3}. In SortWise, the project replaces the final task-specific classification layer and fine-tunes the network for four broad labels. The exported ONNX file allows the browser to load the learned weights without requiring a remote paid vision service.\par
+
+\subsection*{7.1 Dataset description and attribution}
+
+The initial images come from the public ``Multi-Class Waste Image Classification Dataset'' by Mayank14 on Hugging Face \\citep{mayankDataset}. Its dataset card describes nine folder labels: plastic; paper and cardboard; glass; metal; organic; electronic; medicinal; hazardous; and general waste. The dataset card declares a CC BY 2.5 license. The project imports unique image files, checks image readability, and removes duplicate image content before splitting the data. Attribution should be retained and the license terms reviewed before redistribution of derived material.\par
+
+The source categories are mapped as follows: organic becomes wet; general waste becomes dry; plastic, paper/cardboard, glass, and metal become recyclable; and electronic, medicinal, and hazardous become hazardous. This is a project training map, not a regulatory statement that these are the four household collection streams. The map groups several special-care materials into one model class and places common recoverables in a separate ``recyclable'' class. As discussed later, the user-facing category scheme should be updated to reflect current rules and local collection arrangements.\par
+
+\subsection*{7.2 Dataset size and imbalance}
+
+The final training workflow reports 769 unique images in total. The training partition contains 537 examples: 36 dry, 178 hazardous, 258 recyclable, and 65 wet. The held-out test partition contains 116 images: 8 dry, 38 hazardous, 56 recyclable, and 14 wet. A validation partition is used during model development. The test split is small, and the dry class has very few examples. Therefore, class-specific scores, particularly dry recall, have substantial uncertainty.\par
+
+A public dataset is useful for a first prototype because it allows the model pipeline to be demonstrated without collecting a new image set. It does not guarantee that images match household photographs captured on diverse phones. Dataset backgrounds, object framing, illumination, camera angle, packaging brands, contamination, and mixed contents may differ from deployment conditions. If the data contain multiple views of the same underlying item, splitting must prevent near-duplicate photographs from appearing on both training and test sides. The preparation workflow checks exact duplicate content, but a larger future dataset should also detect near-duplicate images and separate subjects or source sessions where possible.\par
+
+\subsection*{7.3 Training and export workflow}
+
+The training script fine-tunes the pretrained network rather than training a model from scratch. It uses a fixed seed for reproducible stratified partitions and applies image transformations for training. Class weighting is used to address imbalance during optimization. The best validation model is evaluated against the test partition, then exported to ONNX along with a configuration file that records input size, normalization values, class names, and tensor names. The browser uses these values to prepare images.\par
+
+\subsection*{\textsc{Evaluation Method and Results}}
+
+\section*{8. Evaluation method and measured results}
+
+The classifier was evaluated on a held-out test split of 116 images. The evaluation reports overall accuracy, macro F1, and class-level precision, recall, and F1. Accuracy is the fraction of images assigned to the correct one of four broad classes. Macro F1 computes F1 separately for each class and averages the four values equally. This gives the smaller dry class the same contribution to the macro average as the larger recyclable class. Recall is the fraction of test images in a class that the model correctly identified.\par
+
+\subsection*{8.1 Test results}
+
+The classifier achieved 85.3\% test accuracy and a macro F1 score of 0.804. The class-level test results were: dry precision 0.625, recall 0.625, F1 0.625, support 8; hazardous precision 0.861, recall 0.816, F1 0.838, support 38; recyclable precision 0.911, recall 0.911, F1 0.911, support 56; and wet precision 0.857, recall 0.857, F1 0.857, support 14. Small supports mean that one or two changed predictions can move the percentage considerably.\par
+
+The confusion matrix shows that the dry examples were confused with recyclable and wet categories, while the hazardous class was sometimes predicted as recyclable. Most recyclable examples were classified correctly. All 14 wet test examples were correctly classified in the reported run, but this perfect result on a small sample should not be interpreted as proof that wet waste is always recognized. The validation set reached 89.7\% accuracy and 0.858 macro F1. The test score is the more relevant estimate because it comes from data held out from model selection.\par
+
+\subsection*{8.2 Interpretation}
+
+The result demonstrates that a compact fine-tuned classifier can distinguish broad categories in the selected dataset. It does not establish that the system can recognize any item from the internet or any household photograph. The training labels describe broad source folders; performance on a key with mixed steel and plastic, a soiled recyclable, or unfamiliar electronic device cannot be inferred from this benchmark. The model is a single-label classifier, not an object detector or material-composition analyser.\par
+
+The weakest class is dry waste, with recall of 0.625 on only eight test images. This limitation matches the small training representation of general waste. If a user photographs an unrepresented object, the classifier still returns the most likely label among its known classes; a softmax score can be high even when every candidate class is wrong. Confidence alone therefore cannot guarantee that an image belongs to the training distribution. The interface should combine a score threshold with user confirmation and ideally a method for detecting out-of-distribution inputs.\par
+
+\subsection*{8.3 Evaluation gaps}
+
+The current evaluation measures only image-label prediction. It does not measure how often people follow the advice correctly, whether quiz learning persists, whether chat replies are factually grounded, how quickly users finish a task, or whether local collection routes match recommendations. It also does not compare SortWise with a poster, a static lookup page, or another baseline. No formal user study was conducted. These gaps are important because an accurate class prediction can still lead to a poor disposal decision if the preparation step or municipal acceptance rule is wrong.\par
+
+\subsection*{\textsc{Chatbot and Language Model}}
+
+\section*{9. Conversational assistant design}
+
+The chatbot allows users to ask questions in ordinary language, which is useful when a user does not know the exact term to search. It supports queries about where an item goes, composting, batteries, e-waste, reuse, and related household topics. The user can refer to the previous turn, and the page retains a short conversation history while the chat panel remains open. For example, after asking about an electronic item, the user can add a clarification such as ``it has a removable battery.''\par
+
+\subsection*{9.1 Local model integration}
+
+SortWise runs the quantized Qwen3.5 4B GGUF model through llama.cpp \\citep{qwen35}, \\citep{llamaCpp}. The model is downloaded from a public Hugging Face repository; the Q4\_K\_M file is listed at approximately 3.03 GB and the repository declares the Apache 2.0 license \\citep{qwen35}. The Node.js server proxies chat messages to the local llama.cpp endpoint. The application does not call a paid cloud chat API. The user's chat turns are processed on the same computer after the model has been installed and the server started.\par
+
+This integration does not train a language model. The Qwen model has already been pretrained by its publisher. SortWise supplies task guidance and recent conversation messages in the request; this is prompting and application-level context, not fine-tuning. The vision classifier is a separate model that was fine-tuned on waste images. Keeping those facts distinct is important when explaining the project: the photo model learns the four project labels from the selected dataset, while the chatbot uses general pretrained language capability to answer text.\par
+
+\subsection*{9.2 Answer boundaries and safeguards}
+
+Natural-language generation can produce incorrect, incomplete, or overconfident advice. The current chat context focuses the assistant on household waste and encourages users to name the item and material. Known item guidance can be supplied to ground answers. For hazardous materials, electronics, batteries, medicines, chemicals, lamps, or sharps, the assistant should recommend safe handling and an authorised collection route rather than a normal wet or dry bin.\par
+
+The assistant should not invent local programme rules. If the user asks whether a specific carton, plastic film, or composite package is recyclable in their town, the safest answer is to explain that acceptance varies and ask for the locality or recommend checking the local body's published guidance. In a future system, location-specific advice should be based on maintained official sources and should show the source date. The chatbot should also refuse to guess a bin when the item remains unknown.\par
+
+\subsection*{9.3 Evaluation for chat}
+
+The project has not conducted a systematic chatbot accuracy evaluation. A future benchmark should contain common item queries, material ambiguities, hazardous items, local-rule questions, multilingual prompts, off-topic requests, and follow-up questions. Human reviewers should score category accuracy, safety, citation or provenance quality, clarification behaviour, and consistency across rephrased prompts. The set should include adversarial or misleading inputs such as ``Can I put a swollen battery in wet waste?'' The answer should prioritize safety and special-care handling, not conversational fluency.\par
+
+\subsection*{\textsc{Multilingual Support, Learning, and Accessibility}}
+
+\subsection*{10. Learning support and multilingual interaction}
+
+The user interface includes English and Hindi strings for major navigation and sorting controls. This is a useful starting point for a project intended for Indian households, where English-only explanations may exclude people who would otherwise benefit from clear waste guidance. Language accessibility depends on more than translating buttons. Item names, preparation verbs, safety cautions, and examples should be reviewed by fluent speakers and tested with users who use each language in daily life.\par
+
+The interface language selector currently changes visible labels and introductory text. It should not be described as complete multilingual coverage. Some detailed item guidance and the chatbot may not be consistently translated. Future content should maintain a reviewed glossary for category names, local collection terms, and safety language. The chat response should follow the user's selected language when feasible, and it should preserve key technical distinctions such as ``special-care waste'' versus ordinary dry waste.\par
+
+\subsection*{10.1 Quiz learning loop}
+
+The quiz presents a short sequence of everyday items and asks the user to select a category. After an answer, the application indicates whether it is correct and provides a short explanation. This connects feedback to the relevant material or preparation point. The question set includes examples such as eggshells, textiles, cartons, flowers, and toothbrushes. Because a three-question round is selected from a finite pool, it can repeat items across separate sessions; this design limitation should be addressed by expanding the pool and tracking recent prompts locally.\par
+
+The current score reflects answers within a round, and the best score is stored in browser local storage. This offers a simple progress cue, but it is not evidence of sustained learning. Future evaluation should compare pre- and post-quiz knowledge, measure delayed recall after a period of time, and check whether participants transfer the lesson to items that were not shown in the quiz. Questions should be reviewed against the current legal stream model, since a quiz can reinforce outdated categories if its answer set is not maintained.\par
+
+\subsection*{10.2 Eco-friendly challenges}
+
+The daily challenge asks the user to perform a small action, such as rinsing a recyclable container before disposal. The action is specific and achievable, which makes it easier to connect general environmental goals with a household routine. The interface can acknowledge completion and encourage continuity. However, the application does not verify that the user completed the action or calculate the resulting environmental benefit. Its progress indicator should therefore be presented as a personal prompt, not as audited impact data.\par
+
+\subsection*{10.3 Accessibility requirements}
+
+The responsive layout supports different screen widths, while text labels accompany icons and form controls. Additional work should test keyboard-only operation, screen-reader reading order, focus visibility, contrast, target size, browser zoom, and error announcements. Information should not depend on color alone because users may have color-vision differences or view the screen in poor lighting. Results should combine a clear text label with a short explanation. Hindi content also needs typography checks to ensure that glyph shaping, line wrapping, and accessible pronunciation work in the selected browsers.\par
+
+\subsection*{\textsc{Current Rules and Waste Stream Alignment}}
+
+\subsection*{11. Regulatory context and category alignment}
+
+India's Solid Waste Management Rules, 2026 were notified by the Ministry of Environment, Forest and Climate Change on 27 January 2026 and came into effect on 1 April 2026, superseding the 2016 rules \\citep{swm2026}, \\citep{pib2026}. The rules establish four source-segregation streams: wet, dry, sanitary, and special-care waste. Wet waste includes biodegradable kitchen and garden material. Dry waste includes materials such as plastic, paper, metal, glass, wood, and rubber. Sanitary waste includes items such as used diapers and sanitary towels. Special-care examples include batteries, bulbs, expired medicines, paint containers, and used needles \\citep{pib2026}.\par
+
+The SortWise classifier currently uses a different four-class training taxonomy: wet, dry, recyclable, and hazardous. These labels are useful for a prototype model but do not directly match the current regulatory streams. ``Recyclable'' describes a recovery property that typically sits within the dry stream; sanitary waste is absent from the classifier; and the ``hazardous'' class combines electronics, medicines, and other materials requiring distinct routes. A user-facing app should not show this prototype mapping as if it were the official Indian bin system.\par
+
+\subsection*{11.1 Recommended application mapping}
+
+The next version should separate the visual model's internal predictions from the disposal output. Organic images can map to wet guidance. General waste can be a residual dry suggestion, with an explicit confirmation because that class is weak. Plastic, paper/cardboard, glass, and metal predictions can be presented as dry materials that may be recoverable, subject to local acceptance. Electronic and battery items should receive special-care or their relevant regulated route, not an ordinary dry bin. Sanitary waste requires a new category and labelled training examples; the current dataset does not provide a sanitary class.\par
+
+This translation layer should be informed by official rules and local authority information. E-waste consumer guidance recommends channeling end-of-life electronics through collection centres, producers, or authorised recyclers rather than municipal bins \\citep{cpcbEwaste}. Battery waste is addressed in separate rules and subsequent amendments \\citep{batteryRules}. The interface should preserve the distinction between material classification and disposal route. When the local programme is unknown, it should present general safe handling advice and state that the user must check the authorised local handover point.\par
+
+\subsection*{11.2 Locality and update process}
+
+Waste collection rules and infrastructure change over time. A useful municipal guide would store each instruction with the issuing authority, locality, applicable item/material, route, effective or reviewed date, and source URL. Content changes should be reviewed by a responsible editor, and old guidance should not remain indefinitely without a freshness indicator. A user's location should be requested only when needed for a locality-specific answer. The application can remain useful without a location by providing general guidance and explaining the uncertainty.\par
+
+\subsection*{\textsc{Privacy, Safety, and Reliability}}
+
+\subsection*{12. Privacy, safety, and reliability considerations}
+
+The project processes household text questions and photographs. In the default custom-model path, a photo is handled by the browser and is not uploaded to a paid inference API. The chatbot runs locally through llama.cpp after model installation. This local architecture can reduce data exposure, although first-run model downloads and remote CDN assets remain external dependencies. The interface should describe these paths accurately rather than making an absolute claim that the entire application never uses the internet.\par
+
+\subsection*{12.1 Data minimization}
+
+The current prototype does not require an account, name, address, or persistent user profile for ordinary sorting. The quiz stores a best score in local browser storage. A user can select an image from their device without providing it to a central account. Future analytics should be opt-in, avoid retaining raw images unless necessary, and document whether error reports include prompts or uploaded images. A location should be collected only when the user requests local collection information, and it should not be retained longer than necessary.\par
+
+\subsection*{12.2 Safety for special-care waste}
+
+Batteries, electronics, medicines, chemicals, lamps, and sharps may require authorised disposal. A generic ``hazardous'' answer is not enough to explain safe next steps. Guidance should avoid dangerous actions such as opening, puncturing, burning, mixing, or pouring contents into drains. The chatbot should ask which item the user means and then provide cautious general instructions. Where policy details vary, it should send users to municipal or authorised collection guidance. Biomedical and industrial waste are outside this household sorter's intended scope and must not be collapsed into household categories.\par
+
+\subsection*{12.3 Model and interaction errors}
+
+The vision model always chooses among four labels unless the application adds an abstention layer. It can therefore assign a known class to an unfamiliar object. The chat model can generate text that sounds plausible even if the specific collection advice is wrong. The item catalogue can be incomplete or outdated. Each component needs a visible identity and confidence boundary. A photo result should be described as a prediction, chat output as general guidance, and catalogue matches as item-specific content that still depends on local rules.\par
+
+Reliability also includes software state. Duplicate server startup can create port conflicts. The current startup logic detects an existing SortWise server on port 8000 and exits with an explanatory message. If the language-model port is occupied or the local model is unavailable, the chat should show that it cannot connect and allow the user to use search or photo guidance. No safety-critical disposal answer should be inferred from a previous question after the user submits a new item.\par
+
+\subsection*{\textsc{Validation Plan and Future Evaluation}}
+
+\subsection*{13. Validation plan}
+
+The project reports a quantitative evaluation for its photo classifier but no formal user evaluation. Future validation should separate technical model performance, interface usability, educational outcomes, chat safety, and local policy correctness. Each claim requires an evidence source suited to it. A model accuracy score cannot show that a user understands an instruction; a successful demo cannot establish that a local collection route is correct.\par
+
+\subsection*{13.1 Image model validation}
+
+A new image dataset should include a broad range of household items, varied lighting, camera angles, clutter, backgrounds, and packaging conditions. Labels should be assigned using documented rules and reviewed for ambiguous or composite items. Train, validation, and test partitions should avoid near-duplicate views of the same object and should ideally hold out collection sessions or locations. Class counts should be reported with each metric. Evaluation should include class-wise precision and recall, macro F1, a confusion matrix, calibration, and an explicit out-of-distribution or abstention analysis.\par
+
+The current dry category has only 36 training and 8 test examples; expanding that coverage is a priority. Special-care objects should be represented with meaningful subtypes because a battery and an old phone may both be hazardous in the model taxonomy but need different user actions. Sanitary waste is missing from the present training classes. Adding such a stream requires images and labels, but it also requires careful privacy and dignity considerations in the data collection process.\par
+
+\subsection*{13.2 Chat evaluation}
+
+A structured question set should cover common food waste, clean recyclable containers, mixed-material products, composting, batteries, e-waste, medicines, chemicals, lamps, sanitary items, local acceptance questions, follow-up clarification, and off-topic prompts. Reviewers should assess whether the assistant asks for missing details, avoids unsupported local claims, gives safe instructions, and acknowledges uncertainty. Responses can be checked against an approved guidance set and dated official references. The evaluation should include English and Hindi prompts and equivalent paraphrases.\par
+
+\subsection*{13.3 Usability and learning study}
+
+A small formative study can observe participants completing representative tasks: sorting a familiar food scrap, identifying a mixed-material object, finding battery guidance, uploading a photo, asking a follow-up question, and completing the quiz. Measures can include task completion, time, errors, requests for help, confidence, and whether the participant understands the local caveat. A later learning study can use a pre-test, immediate post-test, and delayed follow-up to determine whether the quiz improves retention. Accessibility testing should include keyboard operation and screen-reader use.\par
+
+Study results must be reported with participant count, recruitment criteria, task wording, consent process, and limitations. No such study has been run for the current paper, so it does not claim improved segregation behaviour or environmental impact. The appropriate conclusion at this stage is that a prototype and initial image-model evaluation exist, and that further validation is necessary before broader effectiveness claims can be made.\par
+
+\subsection*{\textsc{Limitations, Implementation Plan, and Conclusion}}
+
+\subsection*{14. Limitations and implementation plan}
+
+The main limitation is the small, imbalanced image set. The dry class is particularly weak, and the held-out test partition contains only 116 images. The benchmark does not demonstrate arbitrary-item recognition. The model predicts a broad label and cannot inspect hidden material layers or local collection rules. A second limitation is the difference between the application's four prototype labels and the current national streams. A third limitation is that the language model is pretrained and can make factual errors. Finally, the project has not been evaluated with intended users or a locality-specific disposal dataset.\par
+
+\subsection*{14.1 Phased development}
+
+The next development stage should align the user-facing category scheme with wet, dry, sanitary, and special-care waste. The model may continue to predict its source classes internally, but the application needs a reviewed translation layer that prevents harmful or misleading routing. The second stage should expand the image dataset and collect a separate field test set. The third stage should build a small verified local guidance catalogue with sources and review dates. The fourth stage should improve chat grounding, add uncertainty-aware responses, and test English and Hindi flows. The fifth stage should conduct usability, accessibility, and learning evaluations.\par
+
+For each release, a traceability table can connect a requirement to the screen or service that implements it, the data it reads, the check that verifies it, and the evidence needed before release. For example, ``battery guidance must avoid an ordinary bin'' should link to tested battery prompts, a current official source, and a visible response. ``A low-confidence photo should ask for clarification'' should link to controlled test images and a user-observable abstention message. This makes it easier to distinguish implementation status from desired future behaviour.\par
+
+\subsection*{14.2 Practical considerations}
+
+A local setup offers zero per-request API fees, but the user still needs to download a large model and run the server on suitable hardware. Some browsers may require internet access for CDN-delivered ONNX runtime or fallback models. A production release would require versioned dependencies, a signed update process, robust startup diagnostics, device resource checks, and a clear uninstall or data-cleanup guide. Model updates should be evaluated before replacement, and older metrics should remain attached to the model version that produced them.\par
+
+\subsection*{15. Conclusion}
+
+I developed SortWise as an interactive waste-segregation web prototype with text search, photo-based classification, step-by-step guidance, a locally hosted chatbot, bilingual interface text, a quiz, and a daily challenge. The project applies HCI principles by putting familiar entry points near the sorting task, showing feedback, and using concise actions. Its image classifier uses a fine-tuned MobileNetV3-Small model trained on 769 unique images and achieved 85.3\% accuracy with a macro F1 of 0.804 on a held-out test set of 116 images. The dry class had the weakest recall, and the sample is too small to support claims of universal recognition.\par
+
+The chatbot uses pretrained Qwen3.5 4B locally; this project did not train it. SortWise's model classes also differ from India's 2026 wet, dry, sanitary, and special-care streams. Next work should align categories, add dated local guidance and uncertainty handling, then test with users. Until then, SortWise remains an educational prototype.\par
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\begin{quote}\small Project implementation details and model metrics are reported from the SortWise source files and the saved evaluation record in the project workspace. Current waste guidance should be checked against local-body instructions.\end{quote}
+
+\end{document}

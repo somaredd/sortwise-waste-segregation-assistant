@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f8f2" />
+  <title>SortWise — Make every item count</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="SortWise home"><span class="brand-mark">↗</span><span>sortwise<span class="brand-dot">.</span></span></a>
+      <nav class="main-nav" aria-label="Main navigation"><a class="nav-link active" href="#home">Home</a><a class="nav-link" href="#how">How it works</a><a class="nav-link" href="#learn">Learn</a></nav>
+      <div class="top-actions"><label class="language-label" for="language">Language</label><select id="language" aria-label="Choose language"><option value="en">EN</option><option value="hi">हिंदी</option></select><button class="avatar" title="Student project">S</button></div>
+    </header>
+
+    <main id="home">
+      <section class="hero wrap">
+        <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> SWACHH &amp; SUSTAINABLE BHARAT</div>
+          <h1>Make every<br><em>item count.</em></h1>
+          <p class="hero-lede">A little sorting goes a long way. Find the right home for your everyday waste and make a cleaner tomorrow, one item at a time.</p>
+          <a class="text-link" href="#sorter">Let’s sort something <span>↓</span></a>
+          <div class="hero-note"><span class="note-icon">✳</span><span>Better habits start with <strong>one small choice.</strong></span></div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of a plant growing from a recycling bin"><div class="sun"></div><div class="art-label">A cleaner India<br>starts at home</div><div class="plant plant-left">✦</div><div class="plant plant-right">✦</div><div class="leaf leaf-a"></div><div class="leaf leaf-b"></div><div class="leaf leaf-c"></div><div class="stem"></div><div class="bin-illustration"><div class="bin-rim"></div><div class="recycle">↻</div></div><div class="ground"></div><div class="art-tag">GROW GOOD HABITS <span>✳</span></div></div>
+      </section>
+
+      <section class="sort-section wrap" id="sorter">
+        <div class="section-heading"><div><div class="eyebrow muted">YOUR EVERYDAY SORTING GUIDE</div><h2>What are we sorting?</h2></div><div class="step-count"><span>01</span> / 03</div></div>
+        <div class="sort-card">
+          <div class="search-side"><label class="search-label" for="item-search">Search an item</label><div class="search-box"><span class="search-icon">⌕</span><input id="item-search" type="search" placeholder="Try ‘banana peel’ or ‘battery’" autocomplete="off"><button id="search-button" class="search-button" aria-label="Search">→</button></div><div class="suggestions"><span>Try:</span><button class="suggestion" data-item="banana peel">banana peel</button><button class="suggestion" data-item="plastic bottle">plastic bottle</button><button class="suggestion" data-item="battery">battery</button></div>
+            <div class="divider"><span>OR</span></div>
+            <label class="upload-box" for="image-upload"><span class="upload-icon">↑</span><span><strong>Drop an item photo here</strong><small>or browse files · JPG, PNG</small></span><span class="browse">Browse</span><input id="image-upload" type="file" accept="image/*" hidden></label><p class="upload-help">Photo matching runs on your device after the model loads. Confirm the material before sorting.</p>
+          </div>
+          <div class="result-side" id="result-panel"><div class="empty-result"><div class="empty-orbit"><span>✳</span></div><h3>Your answer will<br>show up here.</h3><p>Search for an item to get clear, local sorting guidance.</p><span class="result-arrow">←</span></div></div>
+        </div>
+        <div class="category-strip"><span class="strip-label">FOUR SIMPLE STREAMS</span><div class="category-pill wet"><span>◒</span> Wet</div><div class="category-pill dry"><span>▱</span> Dry</div><div class="category-pill recycle"><span>↻</span> Recyclable</div><div class="category-pill hazard"><span>⚠</span> Hazardous</div><span class="strip-note">Not sure? Start with clean &amp; dry.</span></div>
+      </section>
+
+      <section class="learn-section wrap" id="learn"><div class="learn-intro"><div class="eyebrow muted">SMALL STEPS, REAL IMPACT</div><h2>Good habits<br>look good on you.</h2><p>Build confidence with a quick quiz and a tiny challenge for today.</p></div><article class="feature-card quiz-card"><div class="card-top"><span class="card-icon quiz-icon">✳</span><span class="duration">2 MIN</span></div><h3>Quick sort quiz</h3><p>Can you get these everyday items in the right bin?</p><button class="card-cta" id="quiz-start">Play the quiz <span>↗</span></button><div class="quiz-art"><span class="quiz-bag">♧</span><span class="quiz-can">◉</span><span class="quiz-spark">✳</span></div></article><article class="feature-card challenge-card"><div class="card-top"><span class="card-icon challenge-icon">◎</span><span class="duration">TODAY’S CHALLENGE</span></div><h3>Rinse &amp; reset</h3><p>Rinse one recyclable container before it goes in the dry bin.</p><button class="card-cta" id="challenge-toggle">I did this <span>＋</span></button><div class="challenge-art"><div class="water-drop">⌁</div><div class="bottle">♧</div></div></article></section>
+      <section class="impact-band wrap" id="how"><div class="impact-mark">↻</div><div><div class="eyebrow">THE SORTWISE WAY</div><h2>Clear choices. Cleaner communities.</h2></div><p>Recognise the item, follow a simple step, and feel good about where it goes next.</p><a href="#sorter" class="impact-link">Start sorting <span>→</span></a></section>
+    </main>
+    <footer class="footer wrap"><div class="footer-brand"><a class="brand" href="#home"><span class="brand-mark">↗</span><span>sortwise<span class="brand-dot">.</span></span></a><p>Thoughtful sorting for a<br>more sustainable Bharat.</p></div><div class="project-credit"><span>STUDENT PROJECT</span><strong>Kuncham Venkata Soma Sekhar Reddy</strong><small>22MCCe02 · Swachh &amp; Sustainable Bharat</small></div><div class="footer-right">Made for better everyday choices <span>✳</span></div></footer>
+  </div>
+  <button class="chat-launcher" id="chat-launcher" aria-label="Open SortWise chat"><span>✳</span><b>Ask SortWise</b></button>
+  <aside class="chat-panel" id="chat-panel" aria-label="SortWise waste sorting chat" aria-hidden="true"><div class="chat-header"><div class="chat-avatar">✳</div><div><strong>SortWise assistant</strong><small>AI waste, recycling &amp; composting guide</small></div><button id="chat-close" aria-label="Close chat">×</button></div><div class="chat-messages" id="chat-messages" aria-live="polite"><div class="chat-message bot"><span class="bot-dot">✳</span><div>Hi! Ask me where an item goes, how to prepare it, or how to reuse it. For the clearest answer, name the item and its material.</div></div><div class="chat-prompts"><button>Where does a key go?</button><button>How do I start composting?</button><button>What about batteries?</button></div></div><form class="chat-form" id="chat-form"><input id="chat-input" autocomplete="off" placeholder="Ask a waste sorting question…" aria-label="Your question"><button aria-label="Send message">↑</button></form><div class="chat-footnote">The AI runs locally on this computer; chat text stays here. Local collection rules may differ.</div></aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="quiz-modal" aria-hidden="true"><div class="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quiz-title"><button class="modal-close" id="quiz-close" aria-label="Close quiz">×</button><div class="eyebrow muted">QUICK SORT QUIZ <span id="quiz-progress">1 / 3</span></div><h2 id="quiz-title">Where does this go?</h2><div class="quiz-item" id="quiz-item">🥫</div><h3 id="quiz-question">Empty tin can</h3><div class="quiz-options" id="quiz-options"></div><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p><button class="next-question" id="quiz-next" hidden>Next item <span>→</span></button></div></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.env
+.venv/
+node_modules/
+work/
+.DS_Store
+outputs/.report-qa/
+22mcce02.zip
