@@ -1,16 +1,10 @@
-SortWise Submission — 22MCCe02
-Student: Kuncham Venkata Soma Sekhar Reddy
-Roll number: 22MCCe02
-Theme: Swachh & Sustainable Bharat
-Contents
-- 01_GitHub_Repository_Source: complete runnable code tree, trained photo classifier, training workflow, execution guide, and GitHub publication status.
-- 02_Project_Report: detailed report in PDF and DOCX.
-- 03_Term_Paper: final term paper in PDF and DOCX, plus its Overleaf LaTeX source.
-- 04_Presentation: final PPTX presentation.
-- 05_Execution_Video: captioned walkthrough MP4 and SRT caption file.
-- 01_GitHub_Repository_Source/CODE_EXECUTION_GUIDE.md. The local Qwen chat weights download on first run (about 3 GB). The photo classifier is included.
+Name: Kuncham Venkata Soma Sekhar Reddy
+Roll No: 22MCCE02
+Project: SortWise, an Interactive Waste Segregation and Recycling Assistant
+Code: https://github.com/somaredd/sortwise-waste-segregation-assistant
 
-Run the code
-See 01_GitHub_Repository_Source/CODE_EXECUTION_GUIDE.md. The local Qwen chat weights download on first run (about 3 GB). The photo classifier is included.
+## Project package
 
-The GitHub folder is a ready-to-publish source snapshot. No online repository URL was available; see its GITHUB_REPOSITORY_STATUS.md. The video is a captioned interface walkthrough and has no voice-over. The four-stream photo model cannot guarantee recognition of every item; confirm disposal with local authorities.
+Download [22mcce02.zip](22mcce02.zip) for the complete submission package. It contains the app source code, execution documentation, detailed project report, final term paper and Overleaf source, presentation, and walkthrough video.
+
+To run the app, follow the code execution guide included in the ZIP. The local Qwen chat weights download on first launch; the browser image model also downloads its model assets on first use. Waste guidance is educational; check local authority rules for disposal.
